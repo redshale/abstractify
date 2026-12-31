@@ -35,8 +35,10 @@ def _strip_block_docstring(body: cst.BaseSuite) -> cst.BaseSuite:
                 rest = (cst.SimpleStatementLine(body=[cst.Pass()]),)
             return body.with_changes(body=rest)
     elif isinstance(body, cst.SimpleStatementSuite):
-        if body.body and isinstance(body.body[0], cst.Expr) and isinstance(
-            body.body[0].value, (cst.SimpleString, cst.ConcatenatedString)
+        if (
+            body.body
+            and isinstance(body.body[0], cst.Expr)
+            and isinstance(body.body[0].value, (cst.SimpleString, cst.ConcatenatedString))
         ):
             rest = body.body[1:]
             if not rest:

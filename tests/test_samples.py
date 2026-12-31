@@ -29,9 +29,7 @@ def _run_pytest(project_dir: Path) -> subprocess.CompletedProcess[str]:
 
 @pytest.mark.parametrize("sample_name", ["ledger", "inventory"])
 @pytest.mark.parametrize("strip_comments", [False, True])
-def test_sample_project_passes_before_and_after(
-    sample_name: str, strip_comments: bool, tmp_path: Path
-) -> None:
+def test_sample_project_passes_before_and_after(sample_name: str, strip_comments: bool, tmp_path: Path) -> None:
     sample_dir = SAMPLES_DIR / sample_name
     orig_res = _run_pytest(sample_dir)
     assert orig_res.returncode == 0, f"original {sample_name} failed:\n{orig_res.stdout}\n{orig_res.stderr}"

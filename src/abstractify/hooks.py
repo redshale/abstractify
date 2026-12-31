@@ -56,10 +56,7 @@ def install_claude_hook(project_dir: Path) -> Path:
     already = any(
         isinstance(entry, dict)
         and entry.get("matcher") == CLAUDE_HOOK_ENTRY["matcher"]
-        and any(
-            isinstance(h, dict) and h.get("command") == HOOK_COMMAND
-            for h in (entry.get("hooks") or [])
-        )
+        and any(isinstance(h, dict) and h.get("command") == HOOK_COMMAND for h in (entry.get("hooks") or []))
         for entry in post_list
     )
     if not already:

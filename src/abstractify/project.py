@@ -124,9 +124,7 @@ def apply_project(
     """Rewrite Python files in place and save a reversible map file."""
     norm_seed = normalize_seed(seed)
     if map_file.exists():
-        raise AbstractifyError(
-            f"{map_file} already exists; run 'abstractify restore' before applying again"
-        )
+        raise AbstractifyError(f"{map_file} already exists; run 'abstractify restore' before applying again")
 
     entries = _collect_entries(sources, set())
     py_sources: dict[str, str] = {}
