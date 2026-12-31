@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "hooks": {
+    "afterFileEdit": [
+      {
+        "command": "abstractify copy . -o .abstract"
+      }
+    ]
+  }
+}
