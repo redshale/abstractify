@@ -23,3 +23,7 @@ v0.1 applies exclusions globally by name so cross-file rewrites stay consistent 
 ## 4. Incremental copy mode for large repos
 
 `abstractify copy` rewrites the full target tree on each hook invocation. For larger repositories, cache the project-wide rename map and rewrite only files whose content hash changed since the last run, falling back to a full pass when the symbol set changes.
+
+## 5. Measure whether abstraction improves review
+
+The main claim of this tool is untested: that removing names helps a reviewer or agent find bugs that names hide. Models also rely on names to understand correct code, so abstraction could make reviews worse. Build a small benchmark of about 20 functions with planted bugs whose names promise correct behavior (searches, path checks, dispatch tables, comparators, validators). Have an agent review and write tests for the original version A and the abstracted version B, and count bugs caught in each. Report the numbers in the README either way.

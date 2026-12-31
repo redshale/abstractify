@@ -4,6 +4,8 @@ abstractify rewrites Python source files so every project-defined identifier bec
 
 Removing meaningful names forces a reviewer or test agent to read program logic instead of trusting function and variable names.
 
+A descriptive name is a claim about what the code does, and a reviewer, human or agent, tends to believe it. A function named `binary_search` gets read as a correct binary search. Tests generated from it check that sorted input gives the right index, and the review says it looks right. Take the names away and the reviewer has to work out what the loop actually does: the bounds, the update rule, and when it stops. That is where the bugs are.
+
 ## Before and after
 
 Original:
@@ -20,6 +22,118 @@ After `abstractify copy` with the default seed `a1b2c3d4`:
 def x_75d0599c1c7b7aab_a1b2c3d4(x_0b323e187abf146b_a1b2c3d4: int, x_0d84dc34602ccccc_a1b2c3d4: int) -> int:
     x_01f049cd35820080_a1b2c3d4 = x_0b323e187abf146b_a1b2c3d4 * x_0d84dc34602ccccc_a1b2c3d4
     return x_01f049cd35820080_a1b2c3d4
+```
+
+## Simple motivating examples
+
+Each example below has a bug that its names hide. The abstracted versions are real `abstractify copy` output with the default seed.
+
+### Binary search with an off-by-one bug
+
+The loop runs `while low < high`, so it stops before checking the last remaining element. Searching `[1, 2, 3]` for `3` returns `-1`, and so does any search of a one-item list.
+
+```python
+def binary_search(sorted_items, target):
+    low = 0
+    high = len(sorted_items) - 1
+    while low < high:
+        mid = (low + high) // 2
+        if sorted_items[mid] == target:
+            return mid
+        if sorted_items[mid] < target:
+            low = mid + 1
+        else:
+            high = mid - 1
+    return -1
+```
+
+Abstracted, nothing claims this is a search. A reviewer has to trace the bounds, and tests derived from the structure probe the loop conditions: an empty list, a single item, and a target at either end.
+
+```python
+def x_f05fc98eb04eec06_a1b2c3d4(x_fc1bde3732ff016e_a1b2c3d4, x_ac39499a7e409f64_a1b2c3d4):
+    x_3abebce9dd345260_a1b2c3d4 = 0
+    x_33461faf51deaeac_a1b2c3d4 = len(x_fc1bde3732ff016e_a1b2c3d4) - 1
+    while x_3abebce9dd345260_a1b2c3d4 < x_33461faf51deaeac_a1b2c3d4:
+        x_bc9185d18eadf43b_a1b2c3d4 = (x_3abebce9dd345260_a1b2c3d4 + x_33461faf51deaeac_a1b2c3d4) // 2
+        if x_fc1bde3732ff016e_a1b2c3d4[x_bc9185d18eadf43b_a1b2c3d4] == x_ac39499a7e409f64_a1b2c3d4:
+            return x_bc9185d18eadf43b_a1b2c3d4
+        if x_fc1bde3732ff016e_a1b2c3d4[x_bc9185d18eadf43b_a1b2c3d4] < x_ac39499a7e409f64_a1b2c3d4:
+            x_3abebce9dd345260_a1b2c3d4 = x_bc9185d18eadf43b_a1b2c3d4 + 1
+        else:
+            x_33461faf51deaeac_a1b2c3d4 = x_bc9185d18eadf43b_a1b2c3d4 - 1
+    return -1
+```
+
+### A path check that is not safe
+
+The name says the path is safe. The body joins the paths and checks a string prefix without normalizing, so `../` traversal passes, and so does a sibling directory such as `/srv/data-old`. For example, `is_safe_path("/srv/data", "../../etc/passwd")` returns `True`.
+
+```python
+import os
+
+
+def is_safe_path(base_dir, user_path):
+    full_path = os.path.join(base_dir, user_path)
+    return full_path.startswith(base_dir)
+```
+
+Abstracted, what remains is `os.path.join` followed by `startswith`. Imported APIs stay readable, so the reviewer sees exactly the check that is made.
+
+```python
+import os
+
+
+def x_535f5719191e47fa_a1b2c3d4(x_3dc4e77614fe0bca_a1b2c3d4, x_29454db488d0bbd1_a1b2c3d4):
+    x_cc6970a38eb3e613_a1b2c3d4 = os.path.join(x_3dc4e77614fe0bca_a1b2c3d4, x_29454db488d0bbd1_a1b2c3d4)
+    return x_cc6970a38eb3e613_a1b2c3d4.startswith(x_3dc4e77614fe0bca_a1b2c3d4)
+```
+
+### A swapped dispatch table
+
+The `"delete"` command archives the record and `"archive"` clears it. The handler names make the table look plausible at a glance.
+
+```python
+def handle_archive(record):
+    record["archived"] = True
+    return record
+
+
+def handle_delete(record):
+    record.clear()
+    return record
+
+
+COMMANDS = {
+    "delete": handle_archive,
+    "archive": handle_delete,
+}
+
+
+def run_command(name, record):
+    return COMMANDS[name](record)
+```
+
+Abstracted, the string keys stay readable and the handler names do not, so a reviewer has to read each handler's body to see what the command does, and the swap shows.
+
+```python
+def x_462f199efd131c03_a1b2c3d4(x_255c60c509d689f0_a1b2c3d4):
+    x_255c60c509d689f0_a1b2c3d4["archived"] = True
+    return x_255c60c509d689f0_a1b2c3d4
+
+
+def x_d66a44d9b60a2c17_a1b2c3d4(x_255c60c509d689f0_a1b2c3d4):
+    x_255c60c509d689f0_a1b2c3d4.clear()
+    return x_255c60c509d689f0_a1b2c3d4
+
+
+x_0568e15ebda710eb_a1b2c3d4 = {
+    "delete": x_462f199efd131c03_a1b2c3d4,
+    "archive": x_d66a44d9b60a2c17_a1b2c3d4,
+}
+
+
+def x_0a68259b269e5e70_a1b2c3d4(x_81cca0672d1ddc38_a1b2c3d4, x_255c60c509d689f0_a1b2c3d4):
+    return x_0568e15ebda710eb_a1b2c3d4[x_81cca0672d1ddc38_a1b2c3d4](x_255c60c509d689f0_a1b2c3d4)
 ```
 
 ## Install
