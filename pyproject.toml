@@ -1,0 +1,40 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "abstractify"
+version = "0.1.0"
+description = "Deterministically rename project-defined Python identifiers to opaque hashes"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+authors = [{ name = "Red Shale Labs" }]
+dependencies = [
+  "libcst>=1.4",
+]
+
+[project.optional-dependencies]
+mcp = ["mcp>=1.2,<2"]
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.6", "mcp>=1.2,<2"]
+
+[project.scripts]
+abstractify = "abstractify.cli:main"
+abstractify-mcp = "abstractify.mcp_server:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/abstractify"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+norecursedirs = ["samples"]
